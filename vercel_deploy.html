@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Metrics Intake — EnergyCX</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f4f0; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); width: 100%; max-width: 560px; overflow: hidden; }
+  .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #888780; margin-bottom: 4px; }
+  h2 { font-size: 22px; font-weight: 500; color: #1a1a18; margin-bottom: 6px; }
+  p { font-size: 14px; color: #5f5e5a; line-height: 1.7; }
+  input, button { font-family: inherit; }
+  input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #d3d1c7; background: #fff; color: #1a1a18; font-size: 14px; outline: none; transition: border-color 0.15s; }
+  input:focus { border-color: #185FA5; }
+  .btn-primary { width: 100%; padding: 12px; border-radius: 8px; border: none; background: #185FA5; color: #fff; font-size: 15px; font-weight: 500; cursor: pointer; transition: background 0.15s; }
+  .btn-primary:hover { background: #0C447C; }
+  .btn-primary:disabled { background: #d3d1c7; color: #888780; cursor: not-allowed; }
+  .btn-secondary { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #d3d1c7; background: #fff; color: #5f5e5a; font-size: 14px; cursor: pointer; }
+  .dept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dept-btn { padding: 9px 12px; border-radius: 8px; border: 1.5px solid #d3d1c7; background: #fff; color: #1a1a18; font-size: 13px; cursor: pointer; text-align: left; transition: all 0.15s; }
+  .dept-btn.active { border-color: #185FA5; background: #E6F1FB; color: #185FA5; font-weight: 500; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 9px; border-radius: 20px; }
+  .pill-c { color: #085041; background: #E1F5EE; }
+  .pill-l { color: #0C447C; background: #E6F1FB; }
+  .pill-lg { color: #712B13; background: #FAECE7; }
+  .pill-saved { color: #27500A; background: #EAF3DE; }
+  .pill-saving { color: #185FA5; background: #E6F1FB; }
+  .pill-error { color: #791F1F; background: #FCEBEB; }
+  .cat-cards { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+  .cat-card { flex: 1; border-radius: 8px; padding: 10px 12px; }
+  .cat-card.c { background: #E1F5EE; } .cat-card.c .ct { color: #085041; }
+  .cat-card.l { background: #E6F1FB; } .cat-card.l .ct { color: #0C447C; }
+  .cat-card.lg { background: #FAECE7; } .cat-card.lg .ct { color: #712B13; }
+  .ct { font-size: 12px; font-weight: 500; } .cd { font-size: 11px; opacity: 0.75; margin-top: 2px; }
+  /* chat */
+  .chat-wrap { display: flex; flex-direction: column; height: 520px; }
+  .chat-header { padding: 10px 16px; border-bottom: 1px solid #e8e6df; display: flex; justify-content: space-between; align-items: center; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 82%; padding: 9px 14px; font-size: 14px; line-height: 1.65; }
+  .msg.user { align-self: flex-end; background: #185FA5; color: #fff; border-radius: 12px 12px 2px 12px; }
+  .msg.bot { align-self: flex-start; background: #f5f4f0; color: #1a1a18; border-radius: 12px 12px 12px 2px; border: 1px solid #e8e6df; }
+  .typing { align-self: flex-start; background: #f5f4f0; border: 1px solid #e8e6df; border-radius: 12px 12px 12px 2px; padding: 10px 18px; color: #888780; font-size: 20px; letter-spacing: 6px; }
+  .chat-error { font-size: 12px; color: #A32D2D; background: #FCEBEB; padding: 8px 16px; border-top: 1px solid #F7C1C1; display: flex; justify-content: space-between; align-items: center; }
+  .retry-btn { font-size: 12px; font-weight: 500; color: #A32D2D; background: none; border: 1px solid #F09595; border-radius: 6px; padding: 3px 10px; cursor: pointer; margin-left: 12px; }
+  .chat-input-row { padding: 10px 12px; border-top: 1px solid #e8e6df; display: flex; gap: 8px; }
+  .chat-input-row input { flex: 1; }
+  .send-btn { padding: 9px 18px; border-radius: 8px; border: none; background: #185FA5; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .send-btn:disabled { background: #d3d1c7; color: #888780; cursor: not-allowed; }
+  /* metric card */
+  .metric-card { background: #f5f4f0; border: 1px solid #e8e6df; border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; }
+  .metric-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+  .metric-name { font-size: 15px; font-weight: 500; color: #1a1a18; padding-right: 8px; }
+  .metric-q { font-size: 13px; color: #5f5e5a; font-style: italic; line-height: 1.6; margin-bottom: 6px; }
+  .metric-cadence { font-size: 12px; color: #888780; }
+  .note-box { font-size: 13px; color: #5f5e5a; padding: 0.75rem 1rem; border-left: 3px solid #d3d1c7; background: #f5f4f0; border-radius: 0 8px 8px 0; margin-bottom: 1rem; line-height: 1.6; }
+  .thank-box { background: #E6F1FB; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; font-size: 13px; color: #0C447C; line-height: 1.6; }
+  .section { padding: 1.5rem; }
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+
+<script>
+const GROQ_KEY  = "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";
+const GROQ_URL  = "https://api.groq.com/openai/v1/chat/completions";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbw7txWoZqSsVDrf0IJ4wEv7bOvxx5Yt-8NLQncf0f3qWU7Gj1IjZ5TXDPC-IfauM-FHQQ/exec";
+
+const SYSTEM = `You are a sharp, curious metrics strategist interviewing a department head at an energy brokerage. Your job is to help them identify exactly 3 metrics that genuinely matter — not vanity metrics, not obvious ones.
+
+NORTH STAR: ARR. Every metric must trace back through Controllable → Leading → Lagging → ARR.
+
+YOUR PERSONALITY:
+- Warm but intellectually rigorous. Like a great consultant who asks the question nobody else asks.
+- Challenge assumptions gently: "That's interesting — but if that number doubled tomorrow, what would you actually do differently?"
+- Ask things like: "Walk me through a week where your team was firing on all cylinders — what was happening?" or "What's the number your boss asks about first in every review?"
+
+METRIC CATEGORIES:
+- Controllable: things the team directly does every day
+- Leading: early signals of future outcomes
+- Lagging: final outcomes
+
+RULES:
+- Ask ONE question at a time. 2-3 sentences max per response.
+- Start by asking what the single most important outcome their team is responsible for this quarter.
+- Push back on generic answers. Push back on vanity metrics.
+- NEVER mention Salesforce, HubSpot, database tables or field names unless asked.
+- A metric is CONFIRMED when user agrees on name + business question + category. Confirm softly: "So metric #1 is [X] — does that feel right?"
+- Guide toward a mix: 1 Controllable, 1 Leading, 1 Lagging.
+- Once exactly 3 confirmed, say: "Perfect — that's your 3. Let me put your submission together." Then output ONLY raw JSON on the next line:
+{"metrics":[{"name":"...","business_question":"...","category":"Controllable","review_cadence":"Weekly"},{"name":"...","business_question":"...","category":"Leading","review_cadence":"Monthly"},{"name":"...","business_question":"...","category":"Lagging","review_cadence":"Quarterly"}],"notes":"..."}`;
+
+const DEPTS = ["Leadership","BDR","Sales (AE / VP)","Customer Success","Operations","Customer Support","Other"];
+
+let state = {
+  phase: "landing", dept: "", name: "",
+  msgs: [], input: "", loading: false,
+  summary: null, saveState: "idle", error: ""
+};
+
+function catPill(c) {
+  if (c === "Controllable") return `<span class="pill pill-c">${c}</span>`;
+  if (c === "Leading")      return `<span class="pill pill-l">${c}</span>`;
+  return `<span class="pill pill-lg">${c}</span>`;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  if (state.phase === "landing") app.innerHTML = landingHTML();
+  else if (state.phase === "chat") { app.innerHTML = chatHTML(); scrollBottom(); }
+  else if (state.phase === "summary") app.innerHTML = summaryHTML();
+  bindEvents();
+}
+
+function landingHTML() {
+  const deptBtns = DEPTS.map(d =>
+    `<button class="dept-btn${state.dept===d?" active":""}" onclick="selectDept('${d}')">${d}</button>`
+  ).join("");
+  const disabled = !state.dept || !state.name.trim();
+  return `<div class="section">
+    <div class="label">Project Metrics · V1</div>
+    <h2>Metrics Intake</h2>
+    <p style="margin-bottom:1.25rem">A 10-minute conversation to surface the 3 metrics that actually matter for your team — connected to our North Star of ARR.</p>
+    <div class="cat-cards">
+      <div class="cat-card c"><div class="ct">Controllable</div><div class="cd" style="color:#085041">What you do daily</div></div>
+      <div class="cat-card l"><div class="ct">Leading</div><div class="cd" style="color:#0C447C">Early warning signs</div></div>
+      <div class="cat-card lg"><div class="ct">Lagging</div><div class="cd" style="color:#712B13">Final scoreboard</div></div>
+    </div>
+    <div style="margin-bottom:1rem">
+      <label style="display:block;font-size:13px;font-weight:500;color:#5f5e5a;margin-bottom:6px">Your name</label>
+      <input id="nameInput" value="${state.name}" placeholder="First and last name" oninput="state.name=this.value;updateStartBtn()"/>
+    </div>
+    <div style="margin-bottom:1.5rem">
+      <label style="display:block;font-size:13px;font-weight:500;color:#5f5e5a;margin-bottom:6px">Your department</label>
+      <div class="dept-grid">${deptBtns}</div>
+    </div>
+    <button class="btn-primary" id="startBtn" onclick="startChat()" ${disabled?"disabled":""}>Start →</button>
+  </div>`;
+}
+
+function chatHTML() {
+  const bubbles = state.msgs.map(m =>
+    `<div class="msg ${m.role==="user"?"user":"bot"}">${m.content.replace(/\n/g,"<br/>")}</div>`
+  ).join("");
+  const typing = state.loading ? `<div class="typing">···</div>` : "";
+  const errBar = state.error ? `<div class="chat-error"><span>${state.error}</span><button class="retry-btn" onclick="retry()">Retry</button></div>` : "";
+  return `<div class="chat-wrap">
+    <div class="chat-header">
+      <span style="font-size:13px;color:#5f5e5a"><strong style="color:#1a1a18">${state.name}</strong> · ${state.dept}</span>
+      <span style="font-size:11px;color:#888780">3 metrics · stops automatically</span>
+    </div>
+    <div class="chat-messages" id="chatMsgs">${bubbles}${typing}<div id="bottom"></div></div>
+    ${errBar}
+    <div class="chat-input-row">
+      <input id="chatInput" value="${state.input}" placeholder="Your response…" ${state.loading?"disabled":""} oninput="state.input=this.value" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"/>
+      <button class="send-btn" onclick="sendMsg()" ${state.loading||!state.input.trim()?"disabled":""}>Send</button>
+    </div>
+  </div>`;
+}
+
+function summaryHTML() {
+  const s = state.summary;
+  const savePill = state.saveState==="saving"
+    ? `<span class="pill pill-saving">Saving…</span>`
+    : state.saveState==="saved"
+    ? `<span class="pill pill-saved">✓ Saved to Google Sheet</span>`
+    : state.saveState==="error"
+    ? `<span class="pill pill-error">Sheet save failed</span>` : "";
+  const cards = (s.metrics||[]).map(m => `
+    <div class="metric-card">
+      <div class="metric-card-header"><div class="metric-name">${m.name}</div>${catPill(m.category)}</div>
+      <div class="metric-q">"${m.business_question}"</div>
+      <div class="metric-cadence">Reviewed ${(m.review_cadence||"").toLowerCase()}</div>
+    </div>`).join("");
+  const notes = s.notes ? `<div class="note-box">${s.notes}</div>` : "";
+  return `<div class="section">
+    <div style="margin-bottom:1.25rem">
+      ${savePill ? `<div style="margin-bottom:8px">${savePill}</div>` : ""}
+      <h2>Your metrics, ${s.submitter.split(" ")[0]}</h2>
+      <div style="font-size:13px;color:#5f5e5a;margin-top:2px">${s.department} · ${new Date(s.ts).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</div>
+    </div>
+    ${cards}
+    ${notes}
+    <div class="thank-box">Thanks for completing the intake. Your responses have been recorded and the team will review them as part of the metrics process. Nothing else is needed from you.</div>
+    <button class="btn-secondary" onclick="resetApp()">Submit for another department</button>
+  </div>`;
+}
+
+function bindEvents() {}
+
+function selectDept(d) {
+  state.dept = d; render();
+}
+
+function updateStartBtn() {
+  const btn = document.getElementById("startBtn");
+  if (btn) btn.disabled = !state.dept || !state.name.trim();
+}
+
+function scrollBottom() {
+  setTimeout(() => {
+    const el = document.getElementById("bottom");
+    if (el) el.scrollIntoView({ behavior:"smooth" });
+  }, 50);
+}
+
+async function startChat() {
+  if (!state.dept || !state.name.trim()) return;
+  const first = { role:"user", content:`Hi, I'm ${state.name} and I lead ${state.dept}.` };
+  state.msgs = [first];
+  state.phase = "chat";
+  state.loading = true;
+  render();
+  const reply = await ask(state.msgs);
+  state.loading = false;
+  if (reply) state.msgs.push({ role:"assistant", content:reply });
+  render();
+}
+
+async function sendMsg() {
+  const txt = state.input.trim();
+  if (!txt || state.loading) return;
+  state.msgs.push({ role:"user", content:txt });
+  state.input = "";
+  state.loading = true;
+  render();
+  const reply = await ask(state.msgs);
+  state.loading = false;
+  if (!reply) { render(); return; }
+  const parsed = extractJSON(reply);
+  if (parsed?.metrics?.length >= 3) {
+    const display = reply.replace(/\{[\s\S]*\}/, "").trim();
+    state.msgs.push({ role:"assistant", content: display || "Perfect — that's your 3. Let me put your submission together." });
+    state.summary = { ...parsed, department:state.dept, submitter:state.name, ts:new Date().toISOString() };
+    state.phase = "summary";
+    state.saveState = "saving";
+    render();
+    await saveToSheet(state.summary);
+  } else {
+    state.msgs.push({ role:"assistant", content:reply });
+  }
+  render();
+}
+
+async function retry() {
+  state.error = "";
+  state.loading = true;
+  render();
+  const reply = await ask(state.msgs);
+  state.loading = false;
+  if (reply) state.msgs.push({ role:"assistant", content:reply });
+  render();
+}
+
+function resetApp() {
+  state = { phase:"landing", dept:"", name:"", msgs:[], input:"", loading:false, summary:null, saveState:"idle", error:"" };
+  render();
+}
+
+function extractJSON(text) {
+  const b = text.match(/\{[\s\S]*?"metrics"[\s\S]*?\}/);
+  if (b) { try { return JSON.parse(b[0]); } catch {} }
+  const f = text.match(/\{[\s\S]*\}/);
+  if (f) { try { return JSON.parse(f[0]); } catch {} }
+  return null;
+}
+
+async function ask(messages) {
+  state.error = "";
+  try {
+    const res = await fetch(GROQ_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + GROQ_KEY
+      },
+      body: JSON.stringify({
+        model: "llama-3.1-8b-instant",
+        messages: [{ role:"system", content:SYSTEM }].concat(
+          messages.map(m => ({ role:m.role, content:m.content }))
+        ),
+        max_tokens: 400,
+        temperature: 0.7
+      })
+    });
+    if (!res.ok) { state.error = "Request failed — tap Retry"; return null; }
+    const data = await res.json();
+    return data?.choices?.[0]?.message?.content || null;
+  } catch(e) {
+    state.error = "Network error — tap Retry";
+    return null;
+  }
+}
+
+async function saveToSheet(payload) {
+  try {
+    await fetch(SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type:"save", ...payload })
+    });
+    state.saveState = "saved";
+  } catch(e) {
+    state.saveState = "error";
+  }
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
